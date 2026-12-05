@@ -1,0 +1,32 @@
+{
+  "name": "sealed-vault",
+  "version": "0.1.0",
+  "description": "Passphrase-derived key, sealed boxes and a check value, so a server only ever stores ciphertext",
+  "license": "MIT",
+  "author": "Ernest Villacorta",
+  "repository": "github:VillaErnest/sealed-vault",
+  "type": "module",
+  "packageManager": "pnpm@12.18.0",
+  "files": ["dist", "README.md", "LICENSE", "examples"],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./expo": { "types": "./dist/adapters/expo.d.ts", "default": "./dist/adapters/expo.js" },
+    "./electron": { "types": "./dist/adapters/electron.d.ts", "default": "./dist/adapters/electron.js" }
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@noble/ciphers": "^1.3.0",
+    "@noble/hashes": "^1.8.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "typescript": "~5.8.3",
+    "vitest": "^3.2.4"
+  }
+}
