@@ -6,10 +6,12 @@ export interface SecretStore {
   delete(key: string): Promise<void>;
 }
 
-function parseCached(raw: string): { key: string; expires: number } | null {
+function parseCached(raw: string): { key: Uint8Array; expires: number } | null {
   try {
     const parsed = JSON.parse(raw) as { key?: unknown; expires?: unknown };
-    return typeof parsed.key === "string" && typeof parsed.expires === "number" ? { key: parsed.key, expires: parsed.expires } : null;
+    if (typeof parsed.key !== "string" || typeof parsed.expires !== "number") return null;
+
+    return { key: fromBase64(parsed.key), expires: parsed.expires };
   } catch {
     return null;
   }
@@ -49,7 +51,7 @@ export class KeyCache {
     const raw = await this.secrets?.get(this.options.name).catch(() => null);
     if (!raw) return null;
     const parsed = parseCached(raw);
-    if (parsed && parsed.expires >= this.now()) return fromBase64(parsed.key);
+    if (parsed && parsed.expires >= this.now()) return parsed.key;
     await this.forget();
     return null;
   }

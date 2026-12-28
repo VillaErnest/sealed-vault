@@ -65,6 +65,15 @@ describe("key cache", () => {
     expect(await none.remember(new Uint8Array([1]))).toBe(false);
     expect(await none.recall()).toBeNull();
   });
+
+  it("drops an entry whose key is not valid base64", async () => {
+    const secrets = memorySecrets();
+    secrets.values.set("k", JSON.stringify({ key: "%%%", expires: 86400000 }));
+    const cache = new KeyCache(secrets, { name: "k", days: 1, now: () => 0 });
+
+    expect(await cache.recall()).toBeNull();
+    expect(secrets.values.has("k")).toBe(false);
+  });
 });
 
 describe("adapters", () => {
